@@ -18,8 +18,9 @@ import (
 )
 
 type Info struct {
-	InstanceName string `json:"instance_name"`
-	Version      string `json:"version"`
+	InstanceName    string `json:"instance_name"`
+	Version         string `json:"version"`
+	RequiredVersion string `json:"required_version"`
 }
 
 type CreateUserRequest struct {
@@ -55,8 +56,9 @@ func infoHandler() http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 
 		response := Info{
-			InstanceName: cfg.InstanceName,
-			Version:      cfg.Version,
+			InstanceName:    cfg.InstanceName,
+			Version:         cfg.Version,
+			RequiredVersion: cfg.RequiredVersion,
 		}
 
 		w.WriteHeader(http.StatusOK)

@@ -183,7 +183,7 @@ func CreateGroup(ctx context.Context, groupInfo internal.Group, groupKey string,
 	return nil
 }
 
-func RemoveGroup(ctx context.Context, groupKey string, requestingUser string) error {
+func RemoveGroup(ctx context.Context, groupKey string) error {
 	query := `DELETE FROM groups WHERE group_key = $1`
 	cmdTag, err := dbConnection.Exec(ctx, query, groupKey)
 	if err != nil {

@@ -13,19 +13,21 @@ import (
 )
 
 type config struct {
-	InstanceName string
-	Version      string
-	DatabaseURL  string
-	Port         int
-	TBAAPIKey    string
-	TBAAPIURL    string
-	JWTSecret    string
-	TrustProxy   bool
+	InstanceName    string
+	Version         string
+	RequiredVersion string
+	DatabaseURL     string
+	Port            int
+	TBAAPIKey       string
+	TBAAPIURL       string
+	JWTSecret       string
+	TrustProxy      bool
 }
 
 func loadConfig() *config {
 	instName := os.Getenv("LT_INSTANCE_NAME")
 	ver := os.Getenv("LT_VERSION")
+	reqver := os.Getenv("LT_REQUIRED_VERSION")
 	dbUrl := os.Getenv("LT_DATABASE_URL")
 	port, err := strconv.Atoi(os.Getenv("LT_PORT"))
 	if err != nil || port <= 0 {
@@ -42,6 +44,7 @@ func loadConfig() *config {
 	var cfg config
 	cfg.InstanceName = instName
 	cfg.Version = ver
+	cfg.RequiredVersion = reqver
 	cfg.DatabaseURL = dbUrl
 	cfg.Port = port
 	cfg.TBAAPIKey = tba

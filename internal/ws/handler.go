@@ -77,7 +77,11 @@ func (c *Client) writePump(ctx context.Context) {
 		select {
 		case msg, ok := <-c.Send:
 			if !ok {
-				c.Conn.Close(websocket.StatusGoingAway, "Channel Closed")
+				code, reason := websocket.StatusGoingAway, "Channel Closed"
+				if c.closeCode != 0 {
+					code, reason = c.closeCode, c.closeReason
+				}
+				c.Conn.Close(code, reason)
 				return
 			}
 			err := c.Conn.Write(ctx, websocket.MessageText, msg)
@@ -107,6 +111,8 @@ func (c *Client) handleInboundMessage(ctx context.Context, hub *Hub, msg interna
 		err = c.handleRemoveBattery(ctx, hub, msg.Payload)
 	case "REMOVE_MEMBER":
 		err = c.handleRemoveMember(ctx, hub, msg.Payload)
+	case "REMOVE_GROUP":
+		err = c.handleRemoveGroup(ctx, hub)
 	case "CHANGE_MEMBER_ROLE":
 		err = c.handleChangeMemberRole(ctx, hub, msg.Payload)
 	case "SYNC":
@@ -465,6 +471,25 @@ func (c *Client) handleChangeMemberRole(ctx context.Context, hub *Hub, rawPayloa
 
 	updatedPayload, _ := json.Marshal(updated)
 	hub.Broadcast(internal.Message{GroupKey: c.GroupKey, Timestamp: time.Now(), InfoType: "MEMBER_ROLE_CHANGED", Payload: updatedPayload})
+	return nil
+}
+
+func (c *Client) handleRemoveGroup(ctx context.Context, hub *Hub) error {
+	sender, err := actions.GetMember(ctx, c.GroupKey, c.Username)
+	if err != nil {
+		return err
+	}
+
+	if !sender.IsAdmin {
+		return errForbidden
+	}
+
+	if err := actions.RemoveGroup(ctx, c.GroupKey); err != nil {
+		return err
+	}
+
+	farewell, _ := json.Marshal(internal.Message{GroupKey: c.GroupKey, Timestamp: time.Now(), InfoType: "GROUP_REMOVED", Payload: json.RawMessage(`{}`)})
+	hub.CloseGroup(c.GroupKey, farewell)
 	return nil
 }
 

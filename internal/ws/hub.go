@@ -10,11 +10,15 @@ import (
 )
 
 type Client struct {
-	GroupKey string
-	Username string
-	Conn     *websocket.Conn
-	Send     chan []byte
+	GroupKey    string
+	Username    string
+	Conn        *websocket.Conn
+	Send        chan []byte
+	closeCode   websocket.StatusCode
+	closeReason string
 }
+
+const StatusGroupDeleted websocket.StatusCode = 4001
 
 type Hub struct {
 	groups     map[string]map[*Client]bool
@@ -129,4 +133,18 @@ func (h *Hub) Kick(groupKey string, username string, except *Client) {
 			h.evict(client)
 		}
 	}
+}
+
+func (h *Hub) CloseGroup(groupKey string, farewell []byte) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for client := range h.groups[groupKey] {
+		select {
+		case client.Send <- farewell:
+		default:
+		}
+		client.closeCode, client.closeReason = StatusGroupDeleted, "group deleted"
+		close(client.Send)
+	}
+	delete(h.groups, groupKey)
 }
