@@ -143,6 +143,15 @@ func CreateTables() error {
 		start_date DATE,
 		end_date DATE,
 		webcasts_json TEXT NOT NULL DEFAULT '[]'
+	);
+
+	CREATE TABLE IF NOT EXISTS alliances (
+		event_key TEXT PRIMARY KEY,
+		etag TEXT NOT NULL DEFAULT '',
+		last_polled TIMESTAMPTZ,
+		last_changed TIMESTAMPTZ,
+		next_poll_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+		fail_count INTEGER NOT NULL DEFAULT 0
 	)
 	`
 	_, err := dbConnection.Exec(ctx, myevilschema)

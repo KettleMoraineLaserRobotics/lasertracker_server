@@ -108,3 +108,16 @@ type Message struct {
 	Payload   json.RawMessage `json:"payload"`
 	RequestID string          `json:"request_id,omitempty"`
 }
+
+type Alliance struct {
+	EventKey   string `json:"event_key"`
+	Red1       string `json:"red1"`
+	Red2       string `json:"red2"`
+	Red3       string `json:"red3"`
+	Red4       string `json:"red4"`
+	Blue1      string `json:"blue1"`
+	Blue2      string `json:"blue2"`
+	Blue3      string `json:"blue3"`
+	Blue4      string `json:"blue4"`
+	Eliminated bool   `json:"eliminated"`
+}
